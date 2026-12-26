@@ -2,6 +2,8 @@
 import { THREE, World, U, M, Builder, blade, mat4, rnd, clamp, sign, particles, act, surf, patch } from './engine.js';
 import { INFO } from './config.js';
 
+// areas kept clear for the obstacle course and the plant challenge
+const keep = (x, z, m) => (z < -15.5 + m) || (x > -42 - m && x < -19.5 + m && z > -7 - m && z < 11 + m);
 export const SUN = new THREE.Vector3(.5, .78, .52).normalize();
 export function skyDome(clouds) {
   return new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime, S: { value: SUN } },
@@ -15,7 +17,8 @@ export function skyDome(clouds) {
     }` }));
 }
 const inB = (x, z, m) => Math.abs(x) < 18 + m && z > -12 - m && z < 16 + m;
-const free = (x, z, m = 0) => !inB(x, z, 2 + m) && !(Math.abs(x) < 3.6 + m && z > 14) && Math.hypot(x, z - 30) > 8 + m && !(x < -19 + m && x > -35 - m && z > 15 - m && z < 30 + m) && Math.hypot(x - 28, z - 21) > 5.4 + m && !(Math.abs(z - 21) < 2.2 + m && Math.abs(x) < 28);
+const free = (x, z, m = 0) => !keep(x, z, m) && !inB(x, z, 2 + m) && !(Math.abs(x) < 3.6 + m && z > 14) && Math.hypot(x, z - 30) > 8 + m && !(x < -19 + m && x > -35 - m && z > 15 - m && z < 30 + m) && Math.hypot(x - 28, z - 21) > 5.4 + m && !(Math.abs(z - 21) < 2.2 + m && Math.abs(x) < 28);
+const shot = (x, z) => { const a = Math.max(-.1, Math.min(.95, Math.atan2(x, z - 3))); return Math.hypot(x - Math.sin(a) * 35, z - Math.cos(a) * 35 - 3); }; // keep the opening camera's path clear
 const scatter = (n, X0, X1, Z0, Z1, m, gap, f = free) => { const o = []; for (let i = 0; i < n * 30 && o.length < n; i++) { const x = rnd(X0, X1), z = rnd(Z0, Z1); if (f(x, z, m) && !o.some((q) => Math.hypot(q.x - x, q.z - z) < gap)) o.push({ x, z, ry: rnd(6.28), s: rnd(.82, 1.2) }); } return o; };
 
 export function palmGeo(B, h, lean, n = 15, leafW = .085) {
@@ -83,11 +86,11 @@ export function buildGarden(scene) {
   B.build();
 
   // ── instanced plants
-  const P1 = new Builder(G); palmGeo(P1, 8.6, 1.5); const pa = scatter(17, -43, 43, -31, 47, 1.2, 6.5); P1.instanced(pa);
-  const P2 = new Builder(G); palmGeo(P2, 6.6, .7); const pb = scatter(13, -43, 43, -31, 47, .6, 5.500, (x, z, m) => free(x, z, m) && !pa.some((q) => Math.hypot(q.x - x, q.z - z) < 5)); P2.instanced(pb);
+  const P1 = new Builder(G); palmGeo(P1, 8.6, 1.5); const pa = scatter(17, -43, 43, -31, 47, 1.2, 6.5, (x, z, m) => free(x, z, m) && shot(x, z) > 8); P1.instanced(pa);
+  const P2 = new Builder(G); palmGeo(P2, 6.6, .7); const pb = scatter(13, -43, 43, -31, 47, .6, 5.500, (x, z, m) => free(x, z, m) && shot(x, z) > 8 && !pa.some((q) => Math.hypot(q.x - x, q.z - z) < 5)); P2.instanced(pb);
   for (const p of [...pa, ...pb]) World.boxes.push({ x0: p.x - .3, x1: p.x + .3, z0: p.z - .3, z1: p.z + .3, y0: 0, y1: 6, on: true });
   const P3 = new Builder(G); palmGeo(P3, 9.5, 2, 7, .2); const ring = []; for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rnd(-.04, .04), r = rnd(72, 105); const x = Math.cos(a) * r, z = 7 + Math.sin(a) * r, d = Math.max(Math.abs(x), Math.abs(z - 7)); ring.push({ x, z, y: d > 58 ? Math.min(30, (d - 58) * .16 * .7) - .6 : -.2, ry: rnd(6), s: rnd(1, 1.6) }); } P3.instanced(ring, false);
-  const T1 = new Builder(G); { T1.cyl('bark', 0, 0, 0, .22, .42, 2.6, 0x6e523a, 9); for (let i = 0; i < 5; i++) { const a = i * 1.257; T1.rod('bark', [0, 2.3, 0], [Math.cos(a) * 1.2, 3.8, Math.sin(a) * 1.2], .1, 0x6e523a); } for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 1.35 : 0; bush(T1, Math.cos(a) * r, 3.1 + (i % 3) * .55, Math.sin(a) * r, 2.5, i % 3 === 1 ? 0xf5b02e : 0, 90); } } const tr = [[-37, 38], [36, 40], [-40, 6], [40, 2], [-30, -26], [30, -27], [13, 36.5], [-14, 40]].map(([x, z]) => ({ x, z, ry: rnd(6), s: rnd(.95, 1.25) })); T1.instanced(tr); for (const p of tr) World.boxes.push({ x0: p.x - .4, x1: p.x + .4, z0: p.z - .4, z1: p.z + .4, y0: 0, y1: 5, on: true });
+  const T1 = new Builder(G); { T1.cyl('bark', 0, 0, 0, .22, .42, 2.6, 0x6e523a, 9); for (let i = 0; i < 5; i++) { const a = i * 1.257; T1.rod('bark', [0, 2.3, 0], [Math.cos(a) * 1.2, 3.8, Math.sin(a) * 1.2], .1, 0x6e523a); } for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 1.35 : 0; bush(T1, Math.cos(a) * r, 3.1 + (i % 3) * .55, Math.sin(a) * r, 2.5, i % 3 === 1 ? 0xf5b02e : 0, 90); } } const tr = [[-37, 38], [41, 41], [-42, 14.5], [40, 2], [43, -10], [28, -6], [-14, 40]].map(([x, z]) => ({ x, z, ry: rnd(6), s: rnd(.95, 1.25) })); T1.instanced(tr); for (const p of tr) World.boxes.push({ x0: p.x - .4, x1: p.x + .4, z0: p.z - .4, z1: p.z + .4, y0: 0, y1: 5, on: true });
   const beds = (c, n, m, list) => { const b = new Builder(G); bush(b, 0, 0, 0, 1.1, c); b.instanced(list || scatter(n, -44, 44, -32, 48, m, 2.4)); };
   const hedge = []; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) hedge.push({ x: s * 3.55, z: 38.4 + i * 1.9 + .6, s: .85, ry: i }); const front = []; for (const s of [-1, 1]) for (let i = 0; i < 8; i++) front.push({ x: s * (9.3 + i * 1.12), z: 13.3, s: rnd(.8, 1), ry: i * 2 });
   beds(0xe8364f, 26, .5); beds(0xffa927, 0, 0, hedge); beds(0xff6f9f, 0, 0, front); beds(0xf7f0ff, 20, .5); beds(0, 26, .3);

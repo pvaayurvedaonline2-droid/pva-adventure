@@ -3,29 +3,30 @@ import { THREE, World, U, M, FY, WALL_H, Builder, blade, mat4, rnd, sign, canvas
 import { INFO, CONFIG, ICONS } from './config.js';
 import { bush, flowerHead, lampDeepa } from './garden.js';
 
+World.occ = []; // floors and ceilings: they stop the camera but never fade
 const W = 0x7a4523, DW = 0x55301a, CR = 0xfbf3df, GOLD = 0xe3ab33, GR = 0x1f7a4d, H = WALL_H;
-export const floors = []; export const roofGroup = new THREE.Group();
+export const floors = [], interiors = []; export const roofGroup = new THREE.Group();
 
 // wall along x (axis 'x', at z=c) or along z (axis 'z', at x=c). ops: {a,w,b,t,k}
-function wall(B, axis, c, a0, a1, ops = [], { t = .2, h = H, color = CR, skirt = true, mat = 'plaster' } = {}) {
+function wall(B, axis, c, a0, a1, ops = [], { t = .2, h = H, color = CR, skirt = true, mat = 'plaster', gl = 'glass' } = {}) {
   const put = (k, a, b, y0, y1, th, col) => axis === 'x' ? B.box(k, (a + b) / 2, y0, c, b - a, y1 - y0, th, col) : B.box(k, c, y0, (a + b) / 2, th, y1 - y0, b - a, col);
-  const sol = (a, b, y0 = 0, y1 = h) => axis === 'x' ? B.solid((a + b) / 2, y0, c, b - a, y1 - y0, t) : B.solid(c, y0, (a + b) / 2, t, y1 - y0, b - a);
+  const sol = (a, b, y0 = 0, y1 = h) => { const o = sol0(a, b, y0, y1); o.occ = t > .25 ? 2 : 1; return o; }, sol0 = (a, b, y0, y1) => axis === 'x' ? B.solid((a + b) / 2, y0, c, b - a, y1 - y0, t) : B.solid(c, y0, (a + b) / 2, t, y1 - y0, b - a);
   ops = [...ops].sort((p, q) => p.a - q.a); let cur = a0, s0 = a0;
   for (const o of ops) { const l = o.a - o.w / 2, r = o.a + o.w / 2; put(mat, cur, l, 0, h, t, color); if (o.b > 0) put(mat, l, r, 0, o.b, t, color); put(mat, l, r, o.t, h, t, color);
-    if (o.k === 'win') { const f = t + .1; put('wood', l - .06, r + .06, o.b - .07, o.b + .03, f + .1, DW); put('wood', l - .06, r + .06, o.t - .03, o.t + .07, f, DW); const n = Math.max(1, Math.round(o.w / 1.1)); for (let i = 0; i <= n; i++) { const x = l + (r - l) * i / n; put('wood', x - .035, x + .035, o.b, o.t, f, DW); } if (o.t - o.b > 1.8) put('wood', l, r, o.t - .62, o.t - .55, f * .7, DW); put('glass', l, r, o.b, o.t, .03, 0xbfe6e4); }
+    if (o.k === 'win') { const f = t + .1; put('wood', l - .06, r + .06, o.b - .07, o.b + .03, f + .1, DW); put('wood', l - .06, r + .06, o.t - .03, o.t + .07, f, DW); const n = Math.max(1, Math.round(o.w / 1.1)); for (let i = 0; i <= n; i++) { const x = l + (r - l) * i / n; put('wood', x - .035, x + .035, o.b, o.t, f, DW); } if (o.t - o.b > 1.8) put('wood', l, r, o.t - .62, o.t - .55, f * .7, DW); put(gl, l, r, o.b, o.t, .03, gl === 'glass' ? 0xbfe6e4 : 0xffffff); }
     else { put('wood', l - .1, l + .02, 0, o.t, t + .1, DW); put('wood', r - .02, r + .1, 0, o.t, t + .1, DW); put('wood', l - .1, r + .1, o.t - .02, o.t + .12, t + .12, DW); sol(s0, l); sol(l, r, o.t, h); s0 = r; }
     if (skirt) put('wood', cur, l, 0, .14, t + .05, W); cur = r; }
-  put(mat, cur, a1, 0, h, t, color); if (skirt) put('wood', cur, a1, 0, .14, t + .05, W); sol(s0, a1);
+  put(mat, cur, a1, 0, h, t, color); if (skirt) { put('wood', cur, a1, 0, .14, t + .05, W); put('wood', a0, a1, H - .16, H - .04, t + .09, 0xf6ead2); put('wood', a0, a1, H - .22, H - .16, t + .05, W); } sol(s0, a1);
 }
 const win = (a, w, b = .75, t = 3.1) => ({ a, w, b, t, k: 'win' }), door = (a, w = 1.5, t = 2.6) => ({ a, w, b: 0, t, k: 'door' });
 
 function makeDoor(B, x, z, axis, w, { dbl = false, glass = false, name = 'door', t = 2.6, dir = 1 } = {}) {
   const base = B.pos(x, 0, z), leaves = [], n = dbl ? 2 : 1, lw = w / n;
   for (let i = 0; i < n; i++) { const s = i ? -1 : 1, piv = new THREE.Group(); piv.position.set(base.x + (axis === 'x' ? -s * w / 2 : 0), base.y, base.z + (axis === 'z' ? s * w / 2 : 0)); piv.rotation.y = axis === 'z' ? Math.PI / 2 : 0; B.group.add(piv);
-    const D = new Builder(piv), cx = s * lw / 2; if (glass) { D.box('glass', cx, .1, 0, lw - .1, t - .2, .03, 0xc9efe9); for (const [px, pw] of [[.04, .08], [lw - .04, .08]]) D.box('wood', s * px, .02, 0, pw, t - .04, .07, W); for (const py of [.02, 1.1, t - .16]) D.box('wood', cx, py, 0, lw - .06, .13, .07, W); }
+    const D = new Builder(piv), cx = s * lw / 2; if (glass) { D.box('glassx', cx, .1, 0, lw - .1, t - .2, .03, 0xffffff); for (const [px, pw] of [[.04, .08], [lw - .04, .08]]) D.box('wood', s * px, .02, 0, pw, t - .04, .07, W); for (const py of [.02, 1.1, t - .16]) D.box('wood', cx, py, 0, lw - .06, .13, .07, W); }
     else { D.box('wood', cx, .02, 0, lw - .02, t - .04, .06, 0x9a5c30); for (const [py, ph] of [[.25, .8], [1.25, 1.1]]) { D.rbox('wood', cx, py, .025, lw - .32, ph, .05, W, .02); D.rbox('wood', cx, py, -.025, lw - .32, ph, .05, W, .02); } }
     for (const q of [1, -1]) { D.box('metal', s * (lw - .13), .95, q * .07, .035, .3, .03, GOLD); } D.build(); leaves.push([piv, piv.rotation.y, s]); }
-  const c = B.solid(x, 0, z, axis === 'x' ? w : .12, t, axis === 'x' ? .12 : w); const d = { open: false, k: 0, leaves, c, dir, x: base.x, y: base.y, z: base.z }; World.doors.push(d);
+  const c = B.solid(x, 0, z, axis === 'x' ? w : .12, t, axis === 'x' ? .12 : w); c.occ = glass ? 2 : 1; const d = { open: false, k: 0, leaves, c, dir, x: base.x, y: base.y, z: base.z }; World.doors.push(d);
   act({ x: base.x, y: base.y, z: base.z, r: 1.9, door: d, label: () => (d.open ? `Close ${name}` : `Open ${name}`) }); return d;
 }
 // ── furniture ──
@@ -42,7 +43,7 @@ function pot(B, x, z, s = 1, kind = 0, y = 0) {
 function pendant(B, x, z, y = 3.0) { B.rod('metal', [x, y + .2, z], [x, H, z], .012, 0x8a6a30, 5); B.lathe('metal', x, y, z, [[.26, 0], [.2, .12], [.07, .22], [0, .25]], GOLD, 16); B.ball('glow', x, y + .01, z, .13, 0xffdf9e); const p = B.pos(x, y - .2, z); World.lamps.push(p); }
 function rug(B, x, z, w, d, c, c2 = GOLD) { B.box('fabric', x, 0, z, w, .016, d, c2); B.box('fabric', x, 0, z, w - .2, .021, d - .2, c); B.box('fabric', x, 0, z, w - .5, .024, d - .5, c2); B.box('fabric', x, 0, z, w - .56, .028, d - .56, c); }
 function bottle(B, x, y, z, c, s = 1) { B.lathe('gloss', x, y, z, [[0, 0], [.045 * s, 0], [.048 * s, .13 * s], [.018 * s, .17 * s], [.018 * s, .21 * s], [0, .21 * s]], c, 9); B.cyl('paint', x, y + .2 * s, z, .022 * s, .022 * s, .03 * s, 0x3a2417, 7); B.cyl('paint', x, y + .03 * s, z, .0495 * s, .0495 * s, .07 * s, 0xfaf0d8, 9); }
-function shelf(B, x, z, ry, w, { h = 2.1, kind = 0 } = {}) { B.at(x, 0, z, ry, () => { B.box('wood', 0, 0, -.18, w, h, .04, DW); for (const s of [-1, 1]) B.box('wood', s * w / 2, 0, 0, .05, h, .4, W); for (let j = 0; j < 5; j++) { const y = .08 + j * (h - .1) / 4.6; B.box('wood', 0, y, 0, w, .04, .4, W); if (j < 5) for (let i = 0, n = Math.floor(w / .17); i < n; i++) { const px = -w / 2 + .12 + i * (w - .2) / n; const c = [0x8c4a1c, 0x2f7d45, 0xc98a24, 0x7a2f22, 0xe9dcb6][(i + j * 2 + kind) % 5]; if ((i * 7 + j * 3) % 11 === 0) continue; if ((j + kind) % 3 === 2) { B.rbox('paint', px, y + .04, .03, .13, .16, .12, c, .012); B.box('paint', px, y + .08, .093, .08, .06, .004, 0xfaf0d8); } else if ((j + kind) % 3 === 1) { B.cyl('gloss', px, y + .04, .02, .062, .062, .15, c, 10); B.cyl('metal', px, y + .19, .02, .064, .064, .03, GOLD, 10); } else bottle(B, px, y + .04, .02, c, 1.15); } } B.box('wood', 0, h, 0, w + .1, .06, .46, DW); B.solid(0, 0, 0, w, h, .46); }); }
+function shelf(B, x, z, ry, w, { h = 2.1, kind = 0 } = {}) { B.at(x, 0, z, ry, () => { B.box('wood', 0, 0, -.18, w, h, .04, DW); for (const s of [-1, 1]) B.box('wood', s * w / 2, 0, 0, .05, h, .4, W); for (let j = 0; j < 5; j++) { const y = .08 + j * (h - .1) / 4.6; B.box('wood', 0, y, 0, w, .04, .4, W); if (j < 5) for (let i = 0, n = Math.floor(w / .17); i < n; i++) { const px = -w / 2 + .12 + i * (w - .2) / n; const c = [0x8c4a1c, 0x2f7d45, 0xc98a24, 0x7a2f22, 0xe9dcb6][(i + j * 2 + kind) % 5]; if ((i * 7 + j * 3) % 11 === 0) continue; if ((j + kind) % 3 === 2) { B.rbox('paint', px, y + .04, .03, .13, .16, .12, c, .012); B.box('paint', px, y + .08, .093, .08, .06, .004, 0xfaf0d8); } else if ((j + kind) % 3 === 1) { B.cyl('gloss', px, y + .04, .02, .062, .062, .15, c, 10); B.cyl('metal', px, y + .19, .02, .064, .064, .03, GOLD, 10); } else bottle(B, px, y + .04, .02, c, 1.15); } } B.box('wood', 0, h, 0, w + .1, .06, .46, DW); B.solid(0, 0, 0, w, h, .46).occ = 1; }); }
 function droni(B, x, z, ry, cloth = 0xfaf3e0) { B.at(x, 0, z, ry, () => { for (const a of [-.85, .85]) { B.rbox('wood', a, 0, 0, .14, .62, .7, DW, .03); B.ball('wood', a, .1, .3, .09, DW); B.ball('wood', a, .1, -.3, .09, DW); } B.rbox('wood', 0, .6, 0, 2.3, .16, .95, 0x8a4f28, .05); for (const s of [-1, 1]) B.rbox('wood', 0, .72, s * .44, 2.3, .1, .07, W, .03); B.rbox('fabric', .05, .74, 0, 1.9, .07, .74, cloth, .03); B.rbox('fabric', -.8, .8, 0, .36, .12, .56, GR, .05); B.rbox('fabric', .55, .8, 0, .6, .05, .76, GOLD, .02); B.solid(0, 0, 0, 2.3, .85, .95); }); }
 function curtain(B, x, z, axis, w, c) { const n = Math.round(w / .12); for (let i = 0; i < n; i++) { const a = (i + .5 - n / 2) * w / n, q = Math.sin(i * 1.9) * .035; B.cyl('fabric', x + (axis === 'x' ? a : q), .15, z + (axis === 'x' ? q : a), .062, .07, 2.75, i % 9 === 0 ? GOLD : c, 7); } const e = w / 2 + .1; B.rod('metal', axis === 'x' ? [x - e, 2.93, z] : [x, 2.93, z - e], axis === 'x' ? [x + e, 2.93, z] : [x, 2.93, z + e], .022, GOLD); }
 function bowl(B, x, y, z, r, c = 0xb8733a, liq) { B.lathe('metal', x, y, z, [[r * .4, 0], [r * .85, r * .35], [r, r * .75], [r * .94, r * .75], [r * .75, r * .35], [0, r * .15]], c, 16); if (liq !== undefined) B.cyl(liq ? 'gloss' : 'water', x, y + r * .5, z, r * .85, r * .85, .012, liq || 0x5cc0bb, 14); }
@@ -53,15 +54,15 @@ function board(B, key, x, y, z, ry, w = 2, h = 1.3, r = 2) { // framed informati
 }
 const info = (B, key, label, x, z, r = 1.9) => { const p = B.pos(x, 0, z); act({ x: p.x, y: p.y, z: p.z, r, label, info: key }); };
 const room = (floor, name, x0, x1, z0, z1, treat) => World.rooms.push({ floor, name, x0, x1, z0, z1, treat });
-const gift = (x, y, z, c) => World.gifts.push({ x, y, z, c });
 function rail(B, x0, z0, x1, z1, { glass = true, y = 0 } = {}) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.3)); for (let i = 0; i <= n; i++) { const t = i / n; B.cyl('wood', x0 + (x1 - x0) * t, y, z0 + (z1 - z0) * t, .05, .06, 1.02, W, 8); } B.rod('wood', [x0, y + 1.04, z0], [x1, y + 1.04, z1], .055, DW); const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0); if (glass) B.box('glass', (x0 + x1) / 2, y + .1, (z0 + z1) / 2, ax ? L : .03, .82, ax ? .03 : L, 0xc9efe9); B.solid((x0 + x1) / 2, y, (z0 + z1) / 2, ax ? L : .14, 1.1, ax ? .14 : L); }
 
 function shell(B, k) { // outer walls, windows, stairs: common to all floors
   const col = k === 0 ? 0xf7ead0 : CR, cw = k === 0 ? door(0, 3.2, 2.9) : door(0, 2.4, 2.7);
   const fr = [win(-15.2, 2.8), win(-10.5, 3.6), win(-4.7, 3.4, .35, 3.2), cw, win(4.7, 3.4, .35, 3.2), win(10.5, 3.6), win(15.2, 2.8)];
-  wall(B, 'x', 12, -18, 18, fr, { t: .3, color: col }); wall(B, 'x', -12, -18, 18, [win(-13.2, 3.4, 1.1), win(-3.6, 3.4, 1.1), win(6, 3.4, 1.1), win(14.4, 3, 2.7, 3.9)], { t: .3, color: col });
-  wall(B, 'z', -18, -12, 12, [win(-8, 3.4, 1), win(6.2, 4)], { t: .3, color: col }); wall(B, 'z', 18, -12, 12, [win(0, 3, 1), win(6.6, 4)], { t: .3, color: col });
+  const ex = { t: .3, h: 4.5, color: col, gl: 'glassx' }; wall(B, 'x', 12, -18.15, 18.15, fr, ex); wall(B, 'x', -12, -18.15, 18.15, [win(-13.2, 3.4, 1.1), win(-3.6, 3.4, 1.1), win(6, 3.4, 1.1), win(14.4, 3, 2.7, 3.9)], ex);
+  wall(B, 'z', -18, -12, 12, [win(-8, 3.4, 1), win(6.2, 4)], ex); wall(B, 'z', 18, -12, 12, [win(0, 3, 1), win(6.6, 4)], ex);
   for (const x of [-18, -12.9, -7.9, 7.9, 12.9, 18]) { B.box('laterite', x, 0, 12.22, .55, H, .3, 0xcb6e48); B.box('stone', x, H - .25, 12.24, .75, .25, .4, 0xf6ead2); }
+  for (const z of [-12, 0, 12]) for (const s of [-1, 1]) B.box('laterite', s * 18.22, 0, z, .3, H, .55, 0xcb6e48);
   for (const x of [-18, -9, 0, 10.9, 18]) B.box('laterite', x, 0, -12.22, .55, H, .3, 0xcb6e48);
   B.box('stone', 0, H + .02, 12.2, 36.5, .28, .24, 0xf6ead2); B.box('stone', 0, H + .02, -12.2, 36.5, .28, .24, 0xf6ead2); for (const s of [-1, 1]) B.box('stone', s * 18.2, H + .02, 0, .24, .28, 24.4, 0xf6ead2);
   // stairwell wall and dog-leg staircase
@@ -69,17 +70,18 @@ function shell(B, k) { // outer walls, windows, stairs: common to all floors
     const flight = (x, z0, z1, y0, y1) => { const n = 13; for (let i = 0; i < n; i++) { const z = z0 + (z1 - z0) * (i + .5) / n, y = y0 + (y1 - y0) * (i + 1) / n; B.box('wood', x, y - .07, z, 3.05, .07, Math.abs(z1 - z0) / n + .05, 0x9a5c30); B.box('plaster', x, y - .36, z, 3, .3, Math.abs(z1 - z0) / n + .01, CR); }
       surf(x - 1.6, x + 1.6, Math.min(z0, z1), Math.max(z0, z1), FY[k] + (z0 < z1 ? y0 : y1), FY[k] + (z0 < z1 ? y1 : y0)); };
     flight(12.55, -4.2, -9, 0, 2.25); flight(16.2, -9, -4.2, 2.25, 4.5);
-    B.box('tile', 14.4, 2.0, -10.5, 6.9, .25, 3, 0xd98c5f); surf(10.9, 18, -12, -9, FY[k] + 2.25);
+    B.box('tile', 14.4, 2.0, -10.5, 6.9, .25, 3, 0xd98c5f); surf(10.9, 18, -12, -9, FY[k] + 2.25); World.occ.push({ x0: 10.9, x1: 18, z0: -12, z1: -9.3, y0: FY[k] + 2, y1: FY[k] + 2.25, slab: 1 });
     // centre divider with sloped handrails
     B.solid(14.38, 0, -6.6, .5, 5.6, 4.7); for (const [x, a, b] of [[14.12, 0, 2.25], [14.64, 4.5, 2.25]]) { B.rod('wood', [x, a + 1, -4.2], [x, b + 1, -9], .05, DW); for (let i = 0; i <= 6; i++) { const t = i / 6, y = a + (b - a) * t; B.rod('metal', [x, y, -4.2 - 4.8 * t], [x, y + 1, -4.2 - 4.8 * t], .018, GOLD, 6); } }
     if (k === 0) { B.box('plaster', 16.2, 0, -4.3, 3.3, 4.1, .14, 0xf0dfba); B.solid(16.2, 0, -4.3, 3.6, 3.7, .2); B.box('wood', 16.2, 0, -4.2, 1.3, 2.2, .06, W); sign(B.group, 'Store room', 16.2, FY[0] + 2.5, -4.15, 0, 1.3, .32, { size: .5 }); World.boxes.push({ x0: 14.4, x1: 18, z0: -9, z1: -4.4, y0: 0, y1: .5, on: true }); }
     sign(B.group, k ? 'Second floor' : 'First floor', 12.5, FY[k] + 3.45, -4.05, 0, 2.7, .7, { sub: k ? 'Wellness & Spin & Win' : 'Treatment rooms', size: .38 });
   }
-  wall(B, 'z', 10.9, -12, -4.2, [], { color: CR });
+  wall(B, 'z', 10.9, -12, -4.1, [], { h: k < 2 ? 4.5 : H });
+  ceiling(B, k);
   if (k > 0) sign(B.group, k === 1 ? 'Ground floor' : 'First floor', 16.2, FY[k] + 3.45, -4.0, 0, 2.6, .7, { sub: 'Stairs down', size: .38, bg: '#7a3b1f' });
   if (k === 2) rail(B, 11, -4.2, 14.3, -4.2);
   // slabs
-  if (k > 0) { const y = -.3, tc = k === 1 ? 0xf3e6c9 : 0xf5e2c0; B.box('tile', -3.55, y, 0, 28.9, .3, 24, tc); B.box('tile', 14.45, y, 3.9, 7.1, .3, 16.2, tc); surf(-18, 10.9, -12, 12, FY[k]); surf(10.9, 18, -4.2, 12, FY[k]);
+  if (k > 0) { const y = -.3, tc = k === 1 ? 0xf3e6c9 : 0xf5e2c0; B.box(k === 1 ? 'parquet' : 'marble', -3.55, y, 0, 28.9, .3, 24, k === 1 ? 0xc99a68 : tc); B.box(k === 1 ? 'parquet' : 'marble', 14.45, y, 3.9, 7.1, .3, 16.2, k === 1 ? 0xc99a68 : tc); World.occ.push({ x0: -8.2, x1: 8.2, z0: 12.1, z1: 15.3, y0: FY[k] - .3, y1: FY[k], slab: 1 }); surf(-18, 10.9, -12, 12, FY[k]); surf(10.9, 18, -4.2, 12, FY[k]);
     B.box('tile', 0, y, 13.6, 16.4, .3, 3.4, 0xd98c5f); surf(-8.2, 8.2, 12, 15.3, FY[k]); B.box('stone', 0, y, 15.36, 16.6, .32, .14, 0xf6ead2);
     rail(B, -8, 15.1, 8, 15.1); rail(B, -8, 12.2, -8, 15.1); rail(B, 8, 12.2, 8, 15.1); makeDoor(B, 0, 12, 'x', 2.4, { dbl: true, glass: true, name: 'balcony doors', t: 2.7, dir: -1 }); room(k, 'Balcony', -8, 8, 12, 16);
     for (const x of [-6.6, 6.6]) pot(B, x, 14.3, 1, 0); }
@@ -87,19 +89,25 @@ function shell(B, k) { // outer walls, windows, stairs: common to all floors
   // terracotta eaves over the side bays
   if (k < 2) for (const s of [-1, 1]) { eave(B, s * 13.1, 12.3, 10.6, 1.7); }
 }
+function ceiling(B, k) { // plaster ceiling, timber beams, recessed light panels
+  const c = 0xfffaf0, y = H - .035, hole = k < 2; const slab = (x, z, w, d) => { B.box('plaster', x, y, z, w, .04, d, c); World.occ.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0: FY[k] + H - .04, y1: FY[k] + H + .28, slab: 1 }); };
+  if (hole) { slab(-3.55, 0, 28.9, 24); slab(14.45, 3.9, 7.1, 16.2); } else slab(0, 0, 36, 24);
+  for (const z of [-8.1, 0.5, 4.3, 8.1]) if (k !== 1 || z !== .5) { const s = z < -4.2 && hole; B.box('wood', s ? -3.55 : 0, H - .2, z, s ? 28.8 : 35.7, .17, .2, 0x7a4c2c); }
+  for (const x of [-13, -6.2, 1, 7.8, 13.8]) for (const z of [-6, 2.4, 6.2, 10]) { if (x > 10 && z < -4 && hole) continue; if (k === 2 && Math.hypot(x, z) < 3) continue; B.box('wood', x, H - .055, z, 1.5, .03, .72, 0xf6ead2); B.box('glow', x, H - .06, z, 1.34, .02, .56, 0xfff0d2); }
+}
 function quadRoof(B, pts, w, l, c = 0xc9603b) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.length === 3 ? [0, 0, w, 0, w / 2, l] : [0, 0, w, 0, w - (w - pts._t) / 2, l, (w - pts._t) / 2, l], 2)); g.setIndex(pts.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); g.userData.keep = 1; B.add('roof', g, c); }
 function eave(B, x, z, w, d) { const y = 3.35, a = [[x - w / 2, y, z + d], [x + w / 2, y, z + d], [x + w / 2, y + .85, z], [x - w / 2, y + .85, z]]; a._t = w; quadRoof(B, a, w, Math.hypot(d, .85)); B.box('wood', x, y - .12, z + d - .03, w, .14, .07, DW); for (let i = 0; i <= 5; i++) { const px = x - w / 2 + .15 + i * (w - .3) / 5; B.rod('wood', [px, 2.45, z], [px, y, z + d - .2], .045, W, 6); } }
 
 export function buildHospital(scene) {
   const Bs = FY.map((y, k) => { const g = new THREE.Group(); scene.add(g); floors.push(g); const B = new Builder(g); B.m.makeTranslation(0, y, 0); return B; });
-  scene.add(roofGroup); Bs.forEach(shell); const [A, F, S] = Bs;
+  scene.add(roofGroup); Bs.forEach(shell); const Is = FY.map((y) => { const g = new THREE.Group(); scene.add(g); interiors.push(g); const B = new Builder(g); B.m.makeTranslation(0, y, 0); return B; }); const [A, F, S] = Is, [As, Fs, Ss] = Bs;
   // ───────── plinth, steps, porch
-  A.box('laterite', 0, -.45, 0, 36.7, .43, 24.7, 0xb9623f); A.box('tile', 0, -.05, 0, 36, .05, 24, 0xf4e8cf); A.box('laterite', 0, -.45, 13.7, 16.8, .43, 3.4, 0xb9623f); A.box('tile', 0, -.05, 13.7, 16.6, .05, 3.3, 0xd98c5f); surf(-18.3, 18.3, -12.3, 12, .45); surf(-8.3, 8.3, 12, 15.35, .45);
+  As.box('laterite', 0, -.45, 0, 36.7, .43, 24.7, 0xb9623f); As.box('marble', 0, -.05, 0, 36, .05, 24, 0xf6ead4); As.box('laterite', 0, -.45, 13.7, 16.8, .43, 3.4, 0xb9623f); As.box('tile', 0, -.05, 13.7, 16.6, .05, 3.3, 0xd98c5f); surf(-18.3, 18.3, -12.3, 12, .45); surf(-8.3, 8.3, 12, 15.35, .45);
   World.boxes.push({ x0: -18.35, x1: 18.35, z0: -12.35, z1: 12.3, y0: -1, y1: .44, on: true }, { x0: -8.4, x1: -3.3, z0: 12, z1: 15.4, y0: -1, y1: .44, on: true }, { x0: 3.3, x1: 8.4, z0: 12, z1: 15.4, y0: -1, y1: .44, on: true });
-  for (let i = 0; i < 3; i++) A.box('stone', 0, -.45, 15.4 + (2 - i) * .2 + .1, 6.6, .15 * (i + 1) - .01, .4, 0xf0e4cd); surf(-3.3, 3.3, 15.35, 16.4, .45, 0);
-  for (const s of [-1, 1]) { rail(A, s * 8, 15.1, s * 3.9, 15.1, { glass: false }); A.box('laterite', s * 5.95, 0, 15.1, 3.9, .4, .2, 0xcb6e48); pot(A, s * 2.7, 13, 1.15, 0); lampDeepa(A, s * 1.95, 0, 14.2, 1); A.solid(s * 1.95, 0, 14.2, .4, 1.4, .4); }
-  const front = canvasPlane(9.2, 1.5, 110, (c, w, h) => { c.fillStyle = '#0d4a35'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e3ab33'; c.lineWidth = 7; c.strokeRect(9, 9, w - 18, h - 18); c.drawImage(images.logo, 24, 18, h - 36, h - 36); c.fillStyle = '#fff6dd'; c.textAlign = 'center'; c.textBaseline = 'middle'; const X = (w + h) / 2; c.font = `800 ${h * .44}px ${FONT}`; c.fillText('PVA AYURVEDIC HOSPITAL', X, h * .4, w - h * 1.35); c.fillStyle = '#f0c65a'; c.font = `600 ${h * .235}px ${FONT}`; c.fillText('Panchakarma Institute, Kannur, Kerala', X, h * .76, w - h * 1.4); }); front.position.set(0, FY[1] - .1 + .55, 15.52); F.group.add(front); F.box('wood', 0, -.38, 15.46, 9.4, 1.7, .08, DW);
-  makeDoor(A, 0, 12, 'x', 3.2, { dbl: true, glass: true, name: 'main entrance', t: 2.9, dir: -1 }); sign(A.group, 'Main entrance', 0, FY[0] + 3.4, 12.22, 0, 3, .6, { size: .52 });
+  for (let i = 0; i < 3; i++) As.box('stone', 0, -.45, 15.4 + (2 - i) * .2 + .1, 6.6, .15 * (i + 1) - .01, .4, 0xf0e4cd); surf(-3.3, 3.3, 15.35, 16.4, .45, 0);
+  for (const s of [-1, 1]) { rail(As, s * 8, 15.1, s * 3.9, 15.1, { glass: false }); As.box('laterite', s * 5.95, 0, 15.1, 3.9, .4, .2, 0xcb6e48); pot(As, s * 2.7, 13, 1.15, 0); lampDeepa(As, s * 1.95, 0, 14.2, 1); As.solid(s * 1.95, 0, 14.2, .4, 1.4, .4); }
+  const front = canvasPlane(9.2, 1.5, 110, (c, w, h) => { c.fillStyle = '#0d4a35'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e3ab33'; c.lineWidth = 7; c.strokeRect(9, 9, w - 18, h - 18); c.drawImage(images.logo, 24, 18, h - 36, h - 36); c.fillStyle = '#fff6dd'; c.textAlign = 'center'; c.textBaseline = 'middle'; const X = (w + h) / 2; c.font = `800 ${h * .44}px ${FONT}`; c.fillText('PVA AYURVEDIC HOSPITAL', X, h * .4, w - h * 1.35); c.fillStyle = '#f0c65a'; c.font = `600 ${h * .235}px ${FONT}`; c.fillText('Panchakarma Institute, Kannur, Kerala', X, h * .76, w - h * 1.4); }); front.position.set(0, FY[1] - .1 + .55, 15.52); Fs.group.add(front); Fs.box('wood', 0, -.38, 15.46, 9.4, 1.7, .08, DW);
+  makeDoor(As, 0, 12, 'x', 3.2, { dbl: true, glass: true, name: 'main entrance', t: 2.9, dir: -1 }); sign(As.group, 'Main entrance', 0, FY[0] + 3.4, 12.22, 0, 3, .6, { size: .52 });
 
   // ───────── GROUND FLOOR
   room(0, 'Porch', -8, 8, 12, 16); room(0, 'Institute classroom', -18, -8, -12, -2); room(0, 'Waiting lounge', -18, -5, 1, 12); room(0, 'Tulsi courtyard', -8, 10.9, -12, -6.5); room(0, 'Registration', 7, 18, 2.5, 12); room(0, 'Reception', -18, 18, -12, 12);
@@ -108,7 +116,7 @@ export function buildHospital(scene) {
   A.at(0, 0, -3, 0, () => { for (let i = -4; i <= 4; i++) { const a = i * .17; A.at(Math.sin(a) * 4.2, 0, Math.cos(a) * 4.2 - 4.2, a, () => { A.rbox('wood', 0, 0, 0, .75, 1.02, .5, i % 2 ? 0x8a4f28 : 0x9a5c30, .03); A.box('metal', 0, .16, .256, .75, .03, .01, GOLD); A.box('metal', 0, .82, .256, .75, .03, .01, GOLD); A.rbox('gloss', 0, 1.02, .02, .78, .06, .66, 0xfaf3e0, .02); }); } A.solid(0, 0, -.12, 3.4, 1.08, .8); for (const s of [-1, 1]) A.solid(s * 2.2, 0, -.55, 1.4, 1.08, .85); });
   A.rbox('paint', 1.1, 1.08, -3.1, .5, .34, .04, 0x24302b, .015); A.box('paint', 1.1, 1.06, -3.1, .2, .04, .16, 0x24302b); A.rbox('paint', -1.2, 1.08, -2.95, .4, .05, .3, 0xf0c65a, .01); bowl(A, -.3, 1.08, -2.9, .16, 0xb8733a, 0); for (let i = 0; i < 5; i++) flowerHead(A, -.3 + Math.cos(i * 1.26) * .08, 1.18, -2.9 + Math.sin(i * 1.26) * .08, .035, 0xffa927);
   // feature wall
-  A.box('wood', 0, 0, -6.6, 9.4, 3.6, .24, 0x8a4f28); A.solid(0, 0, -6.6, 9.4, 3.6, .3); for (let i = 0; i < 24; i++) A.box('wood', -4.6 + i * .4, 0, -6.46, .07, 3.6, .06, DW); { const m = canvasPlane(5.6, 1.9, 200, (c, w, h) => { c.fillStyle = '#0d4a35'; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill(); c.strokeStyle = '#e3ab33'; c.lineWidth = 8; c.beginPath(); c.roundRect(14, 14, w - 28, h - 28, 32); c.stroke(); c.drawImage(images.logo, 40, 45, h - 90, h - 90); c.fillStyle = '#fff6dd'; c.textAlign = 'center'; const X = (w + h) / 2 - 20; c.font = `800 118px ${FONT}`; c.fillText('PVA', X, 158); c.font = `600 58px ${FONT}`; c.fillText('Ayurvedic Hospital', X, 232); c.fillStyle = '#f0c65a'; c.font = `500 44px ${FONT}`; c.fillText('Welcome', X, 304); }, { transparent: true }); m.position.set(0, FY[0] + 2.25, -6.4); A.group.add(m); }
+  A.box('wood', 0, 0, -6.6, 9.4, 3.6, .24, 0x8a4f28); A.solid(0, 0, -6.6, 9.4, 3.6, .3).occ = 1; A.box('parquet', -13, 0, -7, 9.8, .012, 9.8, 0xb98456); for (let i = 0; i < 24; i++) A.box('wood', -4.6 + i * .4, 0, -6.46, .07, 3.6, .06, DW); { const m = canvasPlane(5.6, 1.9, 200, (c, w, h) => { c.fillStyle = '#0d4a35'; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill(); c.strokeStyle = '#e3ab33'; c.lineWidth = 8; c.beginPath(); c.roundRect(14, 14, w - 28, h - 28, 32); c.stroke(); c.drawImage(images.logo, 40, 45, h - 90, h - 90); c.fillStyle = '#fff6dd'; c.textAlign = 'center'; const X = (w + h) / 2 - 20; c.font = `800 118px ${FONT}`; c.fillText('PVA', X, 158); c.font = `600 58px ${FONT}`; c.fillText('Ayurvedic Hospital', X, 232); c.fillStyle = '#f0c65a'; c.font = `500 44px ${FONT}`; c.fillText('Welcome', X, 304); }, { transparent: true }); m.position.set(0, FY[0] + 2.25, -6.4); A.group.add(m); }
   // waiting lounge
   rug(A, -12, 7, 7.4, 5.4, 0xa8402c); sofa(A, -12, 10.3, Math.PI, 3.2); sofa(A, -15.9, 7, Math.PI / 2, 2.6, 0xb5522f); sofa(A, -8.1, 7, -Math.PI / 2, 2.6, 0xb5522f); table(A, -12, 7, 1.7, .9, .45); bowl(A, -12, .45, 7, .2, GOLD); for (let i = 0; i < 6; i++) flowerHead(A, -12 + Math.cos(i) * .1, .6, 7 + Math.sin(i) * .1, .045, i % 2 ? 0xffa927 : 0xff6f9f); A.box('paint', -11.4, .45, 7.15, .22, .02, .3, 0x1c6f8c); A.box('paint', -12.6, .45, 6.85, .22, .02, .3, 0xc2452d);
   pot(A, -17.1, 11.1, 1.3, 0); pot(A, -6.6, 11.1, 1.2, 1); pot(A, -17.1, 3.6, 1.2, 2); pot(A, -7.2, .9, 1.1, 1); pendant(A, -12, 7); pendant(A, 0, 6, 3.1); pendant(A, -2.2, -2.6, 2.8); pendant(A, 2.2, -2.6, 2.8); pendant(A, 12, 6.5); pendant(A, 13, 0); pendant(A, -13, -7); pendant(A, 2, -9.5);
@@ -118,7 +126,7 @@ export function buildHospital(scene) {
   for (const x of [11, 12.2, 13.4, 14.6]) chair(A, x, 1.6, 0, 0xb5522f); shelf(A, 13, 11.5, Math.PI, 4.2, { h: 1.9, kind: 2 }); pot(A, 17.2, 11.2, 1.2, 0); pot(A, 17.3, 3.4, 1.2, 2);
   board(A, 'treatments', 17.8, 1.8, 2.9 - .2, -Math.PI / 2, 2.2, 1.4); board(A, 'about', 6.2, 1.7, -6.0, 0, 2, 1.3); A.rod('wood', [5.4, 0, -6.05], [5.4, 1.1, -6.05], .04, DW); A.rod('wood', [7, 0, -6.05], [7, 1.1, -6.05], .04, DW); A.solid(6.2, 0, -6.05, 2.1, 2.3, .2);
   // institute classroom
-  wall(A, 'z', -8, -12, -2, [door(-6)]); wall(A, 'x', -2, -18, -8, [win(-13, 4.5, 1)]); makeDoor(A, -8, -6, 'z', 1.5, { name: 'classroom door' }); sign(A.group, 'Panchakarma Institute', -7.86, FY[0] + 3.05, -6, Math.PI / 2, 2.8, .52, { size: .5 }); board(A, 'institute', -17.8, 1.85, -7, Math.PI / 2, 3.6, 1.7, 2.4);
+  wall(A, 'z', -8, -12, -1.9, [door(-6)]); wall(A, 'x', -2, -18, -8, [win(-13, 4.5, 1)]); makeDoor(A, -8, -6, 'z', 1.5, { name: 'classroom door' }); sign(A.group, 'Panchakarma Institute', -7.86, FY[0] + 3.05, -6, Math.PI / 2, 2.8, .52, { size: .5 }); board(A, 'institute', -17.8, 1.85, -7, Math.PI / 2, 3.6, 1.7, 2.4);
   for (const x of [-14, -11.5]) for (const z of [-9.4, -7, -4.6]) { table(A, x, z, .6, 1.6, .74); chair(A, x + .7, z, -Math.PI / 2, GR); } table(A, -16.3, -4, .8, 1.4, .76); for (let i = 0; i < 4; i++) A.box('paint', -16.3, .76 + i * .05, -4.2, .26, .045, .34, [0xc2452d, GR, GOLD, 0x1c6f8c][i]); pot(A, -17.2, -11.2, 1.1, 1);
   // tulsi courtyard
   A.at(2, 0, -9.4, 0, () => { A.box('grass', 0, 0, 0, 7, .03, 3.6, 0xffffff); A.box('laterite', 0, 0, 0, 1.5, .3, 1.5, 0xcb6e48); A.box('laterite', 0, .3, 0, 1.1, .7, 1.1, 0xb9623f); A.box('stone', 0, 1, 0, 1.3, .12, 1.3, 0xf6ead2); bush(A, 0, 1.08, 0, .95, 0x9a6bb0, 120); A.solid(0, 0, 0, 1.5, 1.9, 1.5); for (const x of [-3, 3]) { bush(A, x, 0, 1.2, .7, 0xffa927, 60); bush(A, x, 0, -1.2, .7, 0xff6f9f, 60); } });
@@ -130,7 +138,7 @@ export function buildHospital(scene) {
 
   // ───────── FIRST FLOOR
   room(1, 'Panchakarma room', -18, -8.4, -12, -4.2, 1); room(1, 'Abhyanga massage room', -8.4, 1.2, -12, -4.2, 1); room(1, 'Steam & Shirodhara room', 1.2, 10.9, -12, -4.2, 1); room(1, 'Consultation room', -18, -8, .5, 12, 1); room(1, 'Herbal store', 7, 18, .5, 12, 1); room(1, 'Relaxation area', -8, 7, .5, 12); room(1, 'Treatment corridor', -18, 18, -12, 12);
-  wall(F, 'x', -4.2, -18, 10.9, [door(-13.2), door(-3.6), door(6)]); wall(F, 'z', -8.4, -12, -4.3); wall(F, 'z', 1.2, -12, -4.3); wall(F, 'z', -8, .5, 12); wall(F, 'x', .5, -18, -8, [door(-12.5)]); wall(F, 'z', 7, .5, 12, [win(6.2, 3, 1)]); wall(F, 'x', .5, 7, 18, [door(12.5, 2.8, 2.9)]);
+  wall(F, 'x', -4.2, -18, 10.9, [door(-13.2), door(-3.6), door(6)]); wall(F, 'z', -8.4, -12, -4.3); wall(F, 'z', 1.2, -12, -4.3); wall(F, 'z', -8, .4, 12); wall(F, 'x', .5, -18, -8, [door(-12.5)]); wall(F, 'z', 7, .4, 12, [win(6.2, 3, 1)]); wall(F, 'x', .5, 7, 18, [door(12.5, 2.8, 2.9)]);
   for (const [x, z, n, nm] of [[-13.2, -4.2, 'Panchakarma', 'Panchakarma room'], [-3.6, -4.2, 'Abhyanga massage', 'massage room'], [6, -4.2, 'Steam & Shirodhara', 'steam room']]) { makeDoor(F, x, z, 'x', 1.5, { name: `${nm} door` }); sign(F.group, n, x, FY[1] + 3.1, z + .16, 0, 2.7, .52, { size: .5 }); } makeDoor(F, -12.5, .5, 'x', 1.5, { name: 'consultation room door', dir: -1 }); sign(F.group, 'Consultation', -12.5, FY[1] + 3.1, .36, Math.PI, 2.5, .52, { size: .5 }); sign(F.group, 'Herbal store', 12.5, FY[1] + 3.35, .36, Math.PI, 2.6, .54, { size: .5 });
   // panchakarma
   droni(F, -13.2, -8.6, 0); bowl(F, -11, .74, -10.9, .2, 0xb8733a, 0xd9902a); table(F, -11.4, -11, 1.8, .7, .74); for (let i = 0; i < 4; i++) bottle(F, -11.9 + i * .22, .74, -11.1, [0x8c4a1c, 0xc98a24, 0x7a2f22, 0x2f7d45][i], 1.2); shelf(F, -17.55, -9.6, Math.PI / 2, 2.6); board(F, 'panchakarma', -8.56, 1.8, -8, -Math.PI / 2, 2.2, 1.4); pot(F, -17.2, -5.2, 1.1, 0); pendant(F, -13.2, -8.6); rug(F, -13.2, -8.6, 3.6, 2.6, 0x2f7d5b); curtain(F, -16, -11.7, 'x', 1.4, 0xf4e2b8);
@@ -172,8 +180,8 @@ export function buildHospital(scene) {
   for (const [x, z] of [[13, 1], [-4, 9.4], [4, 9.4]]) { S.rod('wood', [x, .5, z], [x, 0, z], .1, W); S.rbox('fabric', x, .42, z, .7, .16, .7, 0xc2452d, .06); S.solid(x, 0, z, .7, .58, .7); }
 
   // ───────── gifts hidden around the world (y = surface height)
-  gift(3.9, FY[0], -4.6); gift(-16.9, FY[0], 9.6); gift(-17, FY[0], -10); gift(14.4, FY[0] + 2.25, -11.2); gift(14.4, FY[1] + 2.25, -11.2); gift(-9.4, FY[1], -11); gift(-7.4, FY[1], -9.7); gift(9.9, FY[1], -5.2); gift(-9.2, FY[1], 5); gift(16.7, FY[1], 4); gift(-17, FY[2], 3); gift(6.6, FY[2], 13.4); gift(30, .32, 22.8); gift(-28.75, 0, 21); gift(16, 0, -20);
-  Bs.forEach((b) => b.build());
+  for (const g of [[3.9, FY[0], -4.6, 'right beside the reception desk'], [-16.9, FY[0], 9.6, 'in a corner of the waiting lounge'], [-17, FY[0], -10, 'at the back of the institute classroom'], [14.4, FY[0] + 2.25, -11.2, 'on the landing halfway up the first staircase'], [-9.4, FY[1], -11, 'inside the Panchakarma room, past the oil table'], [9.9, FY[1], -5.2, 'just behind the door of the steam room'], [16.7, FY[1], 4, 'near the shelves in the herbal store'], [-17, FY[2], 3, 'behind the sofa in the wellness lounge'], [6.6, FY[2], 13.4, 'outside on the top balcony'], [30, .32, 22.8, 'inside the garden pavilion']]) World.gifts.push({ x: g[0], y: g[1], z: g[2], clue: g[3] });
+  Bs.forEach((b) => b.build()); Is.forEach((b) => b.build());
 
   // ───────── roof
   const R = new Builder(roofGroup); { const y = FY[2] + H, X = 19.9, z0 = -13.9, z1 = 16.6, h = 7.4, d = (z1 - z0) / 2, zc = (z1 + z0) / 2, rx = X - d * .86, s = Math.hypot(d, h);

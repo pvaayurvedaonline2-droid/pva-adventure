@@ -23,6 +23,7 @@ export const sound = {
   jump() { this.noise(0, .14, .12, 700, .8, 'bandpass', 1500); }, land() { this.noise(0, .13, .35, 260, .8); this.tone(85, 0, .12, .25); },
   door() { for (let i = 0; i < 7; i++) this.tone(170 + i * 22 + Math.random() * 20, i * .06, .08, .035, 'sawtooth'); this.noise(0, .06, .3, 1400, 3); this.noise(.62, .12, .25, 200); },
   gift() { [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, i * .07, .45, .16, 'triangle'); this.tone(f * 2, i * .07, .3, .05); }); },
+  splash() { this.noise(0, .5, .5, 900, .6, 'bandpass', 300); this.noise(.08, .5, .25, 2400, .7); }, coin() { this.tone(988, 0, .08, .12, 'triangle'); this.tone(1319, .07, .3, .13, 'triangle'); }, wrong() { this.tone(220, 0, .18, .14, 'sawtooth', 160); this.tone(165, .16, .28, .14, 'sawtooth', 120); }, flip() { this.noise(0, .05, .2, 1800, 2); this.tone(520, 0, .05, .05); },
   click() { this.tone(660, 0, .08, .1, 'triangle'); }, talk() { [0, .08, .17].forEach((t) => this.tone(260 + Math.random() * 90, t, .07, .07, 'triangle')); },
   tick(v = 1) { this.noise(0, .03, .3 * v, 2600, 4); this.tone(1250, 0, .03, .08 * v, 'square'); },
   bell() { [440, 1102, 1846, 2570].forEach((f, i) => this.tone(f, 0, 3.4 - i * .6, .2 / (i + 1))); }, goal() { [392, 494, 587, 784].forEach((f, i) => this.tone(f, i * .1, .5, .13, 'triangle')); },
