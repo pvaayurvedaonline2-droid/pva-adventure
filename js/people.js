@@ -19,6 +19,8 @@ export const LOOKS = {
   fargan: { skin: 0xb97f57, hair: 0x1d1512, top: 0x2b2440, bottom: 0x191921, trim: 0xb58cff, pat: [4, 0] },
   sari: { skin: 0xb67a50, hair: 0x120b08, top: 0x1c7f56, bottom: 0xf8eed6, trim: 0xe0a92e, pat: [0, 7] },
   doctor: { skin: 0xa8693f, hair: 0x4b423c, top: 0x8fbdd6, bottom: 0x39434f, trim: 0xf6f7f5, pat: [1, 0] },
+  pharmacist: { skin: 0xc68d63, hair: 0x1a0f0a, top: 0x2f9a94, bottom: 0x35404c, trim: 0xf6f7f5, pat: [0, 0] },
+  manager: { skin: 0xb97f57, hair: 0x2a1a12, top: 0xf3efe4, bottom: 0x2b3038, trim: 0x24507a, pat: [1, 0] },
   staff_m: { skin: 0x9c6138, hair: 0x120b08, top: 0x4f9a5b, bottom: 0xeadfc6, trim: 0xffffff, pat: [0, 0] },
   staff_f: { skin: 0xb98056, hair: 0x140c08, top: 0x2f8f8a, bottom: 0x2f8f8a, trim: 0xffffff, pat: [0, 0] },
 };
@@ -44,7 +46,7 @@ function material(L) {
         else if(kls<1.5){float s=n3(vec3(vS.x*420.,vS.y*7.,1.))*.6+n3(vec3(vS.x*1100.,vS.y*11.,4.))*.4;diffuseColor.rgb=uC[1]*vc*(.45+1.5*s);hgt=s*.0008;}
         else if(kls<4.5){int i=int(kls);vec3 c=i==2?uC[2]:i==3?uC[3]:uC[4];float p=i==2?uPat.x:i==3?uPat.y:0.;diffuseColor.rgb=cloth(c,p,uC[4])*vc;float f=n3(vR*vec3(17.,6.,17.))+.5*n3(vR*vec3(38.,14.,38.));diffuseColor.rgb*=.86+.16*f;hgt=f*.0085+n3(vR*700.)*.00025;}
         else if(kls<6.5)diffuseColor.rgb=vc; else diffuseColor.rgb=vec3(.85,.56,.18);`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=kls<.5?.52:kls<1.5?.62:kls<4.5?.88:kls<5.5?.5:kls<6.5?.16:.25;`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=kls<.5?.52:kls<1.5?.88:kls<4.5?.88:kls<5.5?.5:kls<6.5?.16:.25;`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor=kls>6.5?.9:0.;`)
       .replace('#include <normal_fragment_maps>', `{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(hgt),dFdy(hgt));vec3 g=sign(det)*(dh.x*r1+dh.y*r2);vec3 nn=normalize(abs(det)*normal-g);normal=normalize(mix(normal,nn,.85));}`)
       .replace('#include <emissivemap_fragment>', `if(kls<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.035,.02);`);

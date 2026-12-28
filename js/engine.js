@@ -3,8 +3,8 @@ import * as THREE from './lib/three.module.min.js';
 import { CONFIG, EMBLEM, ICONS } from './config.js';
 export { THREE };
 
-export const FY = [0.45, 4.95, 9.45], WALL_H = 4.2;    // floor heights
-export const World = { boxes: [], surfs: [], acts: [], gifts: [], npcs: [], doors: [], lamps: [], rooms: [], tick: [], emitters: [] };
+export const FY = [0.45, 4.95, 9.45, 13.95], WALL_H = 4.2;    // floor heights
+export const World = { boxes: [], surfs: [], acts: [], gifts: [], npcs: [], doors: [], seats: [], lifts: [], lamps: [], rooms: [], tick: [], emitters: [] };
 const v3 = () => new THREE.Vector3(), FN = 3;
 export const U = { uTime: { value: 0 }, uWind: { value: 1 }, uFA: { value: [v3(), v3(), v3()] }, uFB: { value: [v3(), v3(), v3()] }, uFK: { value: [0, 0, 0] }, uAO: { value: null } };
 
@@ -42,16 +42,18 @@ export function patch(mat) {
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         for(int i=0;i<${FN};i++){ if(uFK[i]>.01){ vec3 q=min(vWP-uFA[i],uFB[i]-vWP); float e=min(q.x,min(q.y,q.z)); if(e>0.){ vec3 sz=uFB[i]-uFA[i]; float along=sz.x>sz.z?q.x:q.z; float k=uFK[i]*smoothstep(0.,.45,along)*smoothstep(0.,.2,q.y); if(k>ign) discard; } } }
+        #ifndef SOLID
         if(smoothstep(.95,.45,distance(vWP,cameraPosition))>ign) discard;
-        gIn=step(abs(vWP.x),18.02)*step(abs(vWP.z),12.02)*step(.44,vWP.y)*step(vWP.y,13.7); gEnv=mix(1.,.4,gIn);`)
+        #endif
+        gIn=step(abs(vWP.x),18.02)*step(abs(vWP.z),12.02)*step(.44,vWP.y)*step(vWP.y,18.2); gEnv=mix(1.,.4,gIn);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        if(gIn>.5){ vec3 wn=normalize(vWN); float ly=vWP.y-.45, fl=clamp(floor(ly/4.5+.0005),0.,2.), h=ly-fl*4.5; vec2 p=vWP.xz+wn.xz*.42; vec3 o3=texture2D(uAO,(p+vec2(20.,14.))/vec2(40.,28.)).rgb; float oc=fl<.5?o3.r:fl<1.5?o3.g:o3.b;
+        if(gIn>.5){ vec3 wn=normalize(vWN); float ly=vWP.y-.45, fl=clamp(floor(ly/4.5+.0005),0.,3.), h=ly-fl*4.5; vec2 p=vWP.xz+wn.xz*.42; vec4 o3=texture2D(uAO,(p+vec2(20.,14.))/vec2(40.,28.)); float oc=fl<.5?o3.r:fl<1.5?o3.g:fl<2.5?o3.b:o3.a;
           float up=abs(wn.y); float low=1.-smoothstep(.0,1.3,h), hi=smoothstep(3.1,4.2,h);
           float ao=1.-oc*(.62*low+.4*hi+.22); ao*=mix(1.-.26*(1.-smoothstep(0.,.55,h))-.22*smoothstep(3.55,4.2,h),1.,up); diffuseColor.rgb*=clamp(ao,.3,1.); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.12,1.02,.90),gIn);`);
   };
-  mat.customProgramCacheKey = () => 'pva2' + (mat.defines && mat.defines.WIND ? 'w' : '');
+  mat.customProgramCacheKey = () => 'pva2' + (mat.defines && mat.defines.WIND ? 'w' : '') + (mat.defines && mat.defines.SOLID ? 's' : '');
   return mat;
 }
 // blurred plan of every wall and piece of furniture, one colour channel per floor
@@ -113,6 +115,7 @@ export function makeMaterials() {
     water: std({ color: 0xffffff, transparent: true, opacity: .82, roughness: .06, bumpMap: T.water(), bumpScale: 3, envMapIntensity: 1.4 }, 1.6),
     grass: std({ map: T.grass(), roughness: 1 }, 5),
   });
+  for (const k of ['plaster', 'marble', 'parquet', 'tile', 'roof', 'laterite', 'glassx']) M[k].defines = { ...M[k].defines, SOLID: 1 }; // building shell: never dissolves near the camera
   M.glow.userData.s = 1;
   World.tick.push((dt, t) => { M.water.bumpMap.offset.set(t * .05, t * .08); });
 }

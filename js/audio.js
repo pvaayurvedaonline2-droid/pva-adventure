@@ -1,5 +1,5 @@
 // All sound is synthesised, so there are no audio files to download.
-let ctx, master, fx, amb, noiseBuf, water; const st = { on: true, music: true };
+let ctx, master, fx, amb, noiseBuf, water, eng = null; const st = { on: true, music: true };
 export const sound = {
   get on() { return st.on; }, get music() { return st.music; },
   start() {
@@ -23,6 +23,9 @@ export const sound = {
   jump() { this.noise(0, .14, .12, 700, .8, 'bandpass', 1500); }, land() { this.noise(0, .13, .35, 260, .8); this.tone(85, 0, .12, .25); },
   door() { for (let i = 0; i < 7; i++) this.tone(170 + i * 22 + Math.random() * 20, i * .06, .08, .035, 'sawtooth'); this.noise(0, .06, .3, 1400, 3); this.noise(.62, .12, .25, 200); },
   gift() { [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, i * .07, .45, .16, 'triangle'); this.tone(f * 2, i * .07, .3, .05); }); },
+  punch() { this.noise(0, .09, .5, 320, .9); this.tone(150, 0, .12, .3, 'triangle', 70); }, whoosh() { this.noise(0, .13, .14, 900, .9, 'bandpass', 2200); }, boing(v = 1) { this.tone(180, 0, .28, .22 * v, 'triangle', 420); this.tone(420, .1, .2, .1 * v, 'sine', 210); }, cash() { this.tone(1568, 0, .07, .12, 'square'); this.tone(2093, .08, .35, .12, 'triangle'); this.noise(.02, .12, .2, 5200, 2); }, ding() { this.tone(1047, 0, .7, .16); this.tone(784, .22, .9, .14); }, key() { this.noise(0, .025, .16, 2400 + Math.random() * 900, 2); },
+  engine(kind) { if (eng) { try { eng.g.gain.setTargetAtTime(0, ctx.currentTime, .08); const e = eng; setTimeout(() => { e.o.stop(); e.o2.stop(); }, 500); } catch { /* already stopped */ } eng = null; } if (!kind || !ctx || kind === 'bicycle') return; const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(fx); o.start(); o2.start(); eng = { o, o2, f, g, b: kind === 'scooter' ? 62 : 44 }; },
+  rev(k) { if (!eng) return; const n = ctx.currentTime; eng.o.frequency.setTargetAtTime(eng.b * (1 + k * 2.6), n, .06); eng.o2.frequency.setTargetAtTime(eng.b * .5 * (1 + k * 2.6), n, .06); eng.f.frequency.setTargetAtTime(300 + k * 900, n, .08); eng.g.gain.setTargetAtTime(.035 + k * .05, n, .1); },
   splash() { this.noise(0, .5, .5, 900, .6, 'bandpass', 300); this.noise(.08, .5, .25, 2400, .7); }, coin() { this.tone(988, 0, .08, .12, 'triangle'); this.tone(1319, .07, .3, .13, 'triangle'); }, wrong() { this.tone(220, 0, .18, .14, 'sawtooth', 160); this.tone(165, .16, .28, .14, 'sawtooth', 120); }, flip() { this.noise(0, .05, .2, 1800, 2); this.tone(520, 0, .05, .05); },
   click() { this.tone(660, 0, .08, .1, 'triangle'); }, talk() { [0, .08, .17].forEach((t) => this.tone(260 + Math.random() * 90, t, .07, .07, 'triangle')); },
   tick(v = 1) { this.noise(0, .03, .3 * v, 2600, 4); this.tone(1250, 0, .03, .08 * v, 'square'); },

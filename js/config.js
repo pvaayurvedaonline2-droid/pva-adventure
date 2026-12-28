@@ -20,6 +20,28 @@ export const CONFIG = {
   giftsPerExtraSpin: 4,  // every N gift boxes found = one more spin
 };
 
+// Pharmacy products. Demo items and demo prices in PVA Coins: replace them with the real catalogue later.
+// use: what happens when the player uses it. speed, jump (60 seconds), or a short message.
+export const PRODUCTS = [
+  { id: 'oil', name: 'Ayurvedic herbal oil', price: 180, color: '#8c4a1c', text: 'A large bottle of scented oil with a wooden cap.', use: 'You warm a little oil in your hands. It smells wonderful.' },
+  { id: 'soap', name: 'Herbal soap', price: 60, color: '#7fae4c', text: 'A hand-cut green soap bar in a paper band.', use: 'Bubbles everywhere! Your hands are very clean now.' },
+  { id: 'shampoo', name: 'Herbal shampoo', price: 140, color: '#2f8f8a', text: 'A pump bottle with a fresh, leafy scent.', use: 'You imagine the shiniest hair in Kannur.' },
+  { id: 'hairoil', name: 'Herbal hair oil', price: 160, color: '#c98a24', text: 'Golden hair oil in a glass bottle.', use: 'One drop, one hero hairstyle.' },
+  { id: 'tea', name: 'Herbal tea', price: 120, color: '#1f7a4d', text: 'Twenty tea bags. In this game, one cup makes you run faster for a minute.', use: 'speed' },
+  { id: 'laddu', name: 'Sesame laddu', price: 35, color: '#e0a03a', text: 'A sweet, crunchy ball. In this game, it makes you jump higher for a minute.', use: 'jump' },
+  { id: 'honey', name: 'Forest honey', price: 150, color: '#e8961e', text: 'A jar of dark honey. A lovely present for a friend.', use: 'Sweet! One spoon is never enough.' },
+  { id: 'cream', name: 'Aloe hand cream', price: 110, color: '#a9d3a8', text: 'A small pot of light cream.', use: 'Soft hands, ready for more adventure.' },
+  { id: 'incense', name: 'Sandal incense', price: 45, color: '#8a3b78', text: 'Twelve sticks in a decorated box.', use: 'A thin line of smoke curls up. The room feels calm.' },
+  { id: 'copper', name: 'Copper water bottle', price: 320, color: '#b8683a', text: 'A polished bottle that keeps you company on long walks.', use: 'A cool sip of water. Refreshing!' },
+  { id: 'towel', name: 'Cotton thorthu towel', price: 90, color: '#f2ead6', text: 'A light Kerala towel with a coloured border.', use: 'You throw the towel over your shoulder. Very stylish.' },
+  { id: 'diya', name: 'Brass diya', price: 210, color: '#e3ab33', text: 'A small brass lamp for the evening.', use: 'The little flame glows. Everything looks golden.' },
+];
+export const STYLE = [
+  { id: 'cap', kind: 'hat', name: 'Green cap', price: 150 }, { id: 'shades', kind: 'hat', name: 'Cool sunglasses', price: 200 }, { id: 'garland', kind: 'hat', name: 'Flower crown', price: 180 }, { id: 'crown', kind: 'hat', name: 'Golden crown', price: 900 },
+  { id: 'o_blue', kind: 'outfit', name: 'Ocean outfit', price: 250, look: { top: 0x1f6fb2, bottom: 0xe9e2cf, trim: 0xffffff, pat: [1, 0] } }, { id: 'o_fire', kind: 'outfit', name: 'Sunset outfit', price: 300, look: { top: 0xd9502b, bottom: 0x3a2b3f, trim: 0xffc94d, pat: [2, 0] } }, { id: 'o_night', kind: 'outfit', name: 'Midnight outfit', price: 400, look: { top: 0x1c1f33, bottom: 0x14141c, trim: 0x7fd3ff, pat: [5, 5] } }, { id: 'o_royal', kind: 'outfit', name: 'Royal outfit', price: 700, look: { top: 0x6a1f5c, bottom: 0xf3e6c4, trim: 0xffd45e, pat: [4, 7] } },
+];
+export const START_COINS = 1000;
+
 export const GIFT_NAMES = [
   'Tulsi seed packet', 'Brass lamp charm', 'Coconut shell bowl', 'Sandalwood beads', 'Lotus bookmark',
   'Herbal bath sachet', 'Clay diya', 'Cardamom pouch', 'Kasavu ribbon', 'Vetiver fan', 'Jasmine garland',
@@ -28,7 +50,7 @@ export const GIFT_NAMES = [
 
 const NOTE = 'This is general information, not medical advice. A qualified Ayurvedic physician decides what suits each person.';
 export const INFO = {
-  about: { title: 'About PVA', text: ['PVA Ayurvedic Hospital & Panchakarma Institute is in Kannur, Kerala.', 'This building has a reception and institute on the ground floor, treatment rooms on the first floor, and a wellness and game zone on the second floor.'] },
+  about: { title: 'About PVA', text: ['PVA Ayurvedic Hospital & Panchakarma Institute is in Kannur, Kerala.', 'This building has a reception, pharmacy and institute on the ground floor, treatment rooms on the first floor, a wellness and game zone on the second floor, and the PVA office on the third floor.'] },
   treatments: { title: 'Treatment information', text: ['The first floor has a Panchakarma room, an Abhyanga massage room, a steam and Shirodhara room, a consultation room and a herbal store.', 'Take the stairs at the back right of this hall to see them.'], note: NOTE },
   panchakarma: { title: 'Panchakarma', text: ['Panchakarma means "five actions". It is the classical Ayurvedic group of cleansing therapies.', 'It traditionally runs in three stages: preparation, the main therapy, and a period of rest and careful diet.'], note: NOTE },
   abhyanga: { title: 'Abhyanga massage', text: ['Abhyanga is a full-body massage with warm herbal oil, given in long, steady strokes.', 'In Kerala it is often done on a carved wooden table called a droni, which collects the oil.'], note: NOTE },

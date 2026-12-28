@@ -8,7 +8,7 @@ export const QUESTS = [
   { id: 'q_sandra', by: 'sandra', item: 'lucky marble', shape: 'marble', at: [6.4, G0, -11], clue: 'My lucky marble rolled away. My secret place is behind the reception wall, where the tulsi grows. Check the back corner!', back: 'My lucky marble! Now nobody can beat me. Well, maybe you.' },
   { id: 'q_anju', by: 'anju', item: 'recipe book', shape: 'book', at: [8.4, F1, 8.3], clue: 'I left my grandmother\'s recipe book somewhere that smells of herbs and spices, on the first floor.', back: 'Thank you! These recipes are older than both of us together.' },
   { id: 'q_safwan', by: 'safwan', item: 'brass compass', shape: 'compass', at: [-7.2, F2, 13], clue: 'An explorer without a compass! I had it when I was enjoying the view from the highest balcony.', back: 'My compass! You are a real explorer.' },
-  { id: 'q_athif', by: 'athif', item: 'stopwatch', shape: 'watch', at: [16.6, G0, 9.4], clue: 'My stopwatch is missing. I was signing papers behind the registration counter on the ground floor.', back: 'Yes! Now I can time my laps again.' },
+  { id: 'q_athif', by: 'athif', item: 'stopwatch', shape: 'watch', at: [17.2, G0, 1.2], clue: 'My stopwatch is missing. I was signing papers behind the registration counter on the ground floor.', back: 'Yes! Now I can time my laps again.' },
   { id: 'q_fargan', by: 'fargan', item: 'golden lotus', shape: 'lotus', at: [-7.4, 0, 41.5], clue: 'I hid a golden lotus. Here is a riddle: near the gate where guests arrive, behind the flowers on the left, a treasure stays alive.', back: 'You found the golden lotus! I hid it well. You looked better.' },
 ];
 
@@ -21,7 +21,7 @@ export const FRIENDS = [
     spots: [{ f: 0, y: G0, route: [[-3.4, 4.6], ['wait', 5], [-3.4, 9.6], ['wait', 3], [3.4, 9.6], ['wait', 4], [2.6, 3.4], ['wait', 5]] }, { f: 2, y: F2, route: [[-6.2, 7.6], ['wait', 5], [0, 7.4], ['wait', 4], [6, 7.6], ['wait', 5]] }],
     banter: ['Did you see how fast that butterfly flew?', 'I laughed so much at breakfast today!', 'Everyone needs a tour guide like me.'],
     talk: [
-      ['new', 'Hey! Welcome to PVA Adventure! I am Suhana. If you get lost, just follow the sound of me laughing.', 'Nice to meet you!', 'Nice to meet you too! Everyone here is friendly, even Fargan. He only pretends to be mysterious.', 'What can I do here?', 'Explore, make friends, play games, find gifts. And smile! That part is free.'],
+      ['new', 'Hey! Welcome to PVA Adventure! I am Suhana. If you get lost, just follow the sound of me laughing.', 'Nice to meet you!', 'Nice to meet you too! Everyone here is friendly, even Farhan. He only pretends to be mysterious.', 'What can I do here?', 'Explore, make friends, play games, find gifts. And smile! That part is free.'],
       ['!f1', 'Have you explored the first floor yet? The staircase is at the back right of the big hall.', 'Not yet!', 'Go, go! There is a room full of steam. My hair went crazy in there.', 'Is it scary?', 'Only if you are scared of comfortable tables and nice smells.'],
       ['g0', 'I heard there are ten hidden gifts around this building, and you have none! Look beside the reception desk.', 'On my way!', 'That is the spirit! Press E when you see the box.', 'Can you get it for me?', 'Ha! Nice try. My job is moral support.'],
       ['g1 !g5', 'You found your first gifts! Can you find all ten?', 'Of course I can!', 'I like that confidence. I will practise my clapping.', 'It is hard!', 'Ask your friends for hints. Athif and Anju notice everything.'],
@@ -62,7 +62,7 @@ export const FRIENDS = [
       ['plants', 'You finished the plant challenge! Which plant do you like most?', 'Amla', 'Sour first, then sweet when you drink water. A magic trick in a fruit!', 'Neem', 'Very bitter, very useful. A bit like good advice.'],
       ['g1', 'I noticed something: most of the gift boxes are in corners. People rarely look into corners.', 'Clever!', 'I am curious, and corners are underrated.', 'Which corners?', 'Try the ones behind doors. That is all I will say.'],
       ['f2', 'You have been upstairs! Did you see the brass lamp in the yoga corner? It is called a nilavilakku.', 'What does it mean?', 'Roughly, a lamp that stands on the floor. You can light a similar one near reception.', 'I missed it', 'Then you have a lovely reason to go back.'],
-      ['met5', 'You talk to everybody. I like that. Every person here knows something that no board can tell you.', 'What do you know?', 'That Fargan is afraid of butterflies. You did not hear it from me.', 'Thank you', 'Keep asking questions!'],
+      ['met5', 'You talk to everybody. I like that. Every person here knows something that no board can tell you.', 'What do you know?', 'That Farhan is afraid of butterflies. You did not hear it from me.', 'Thank you', 'Keep asking questions!'],
       ['all', 'You discovered everything! So now you can explain things to the next visitor.', 'Happy to help', 'Then you are part of the team.', 'I forgot half of it', 'That is normal. Come back and read it again.'],
     ], again: ['What did you learn today?', 'I have a new question for you... no, wait, I found the answer.', 'Curiosity is the best map.'] },
   { id: 'midhuna', name: 'Midhuna', about: 'Funny and competitive', game: 'quiz',
@@ -82,7 +82,7 @@ export const FRIENDS = [
       ['all', 'You completed everything. Fine. I say it once: well played, champion.', 'Say it again', 'Never.', 'Rematch?', 'ALWAYS. Quiz. Hard level. No mercy.'],
     ], again: ['Back for another defeat?', 'Rematch! Rematch!', 'I am warming up. Are you ready?'] },
   { id: 'anju', name: 'Anju', about: 'Calm and helpful', game: 'plants',
-    spots: [{ f: -1, y: 0, route: [[-4.4, 30], ['wait', 5], [-3.2, 33.1], ['wait', 5], [0, 34.7], ['wait', 5], [-3.2, 33.1]] }, { f: 0, y: G0, route: [[9.2, -4.600], ['wait', 5], [9.2, -8], ['wait', 5]] }],
+    spots: [{ f: -1, y: 0, route: [[-4.4, 30], ['wait', 5], [-3.2, 33.1], ['wait', 5], [0, 34.7], ['wait', 5], [-3.2, 33.1]] }, { f: 0, y: G0, route: [[7.95, -3.4], ['wait', 5], [7.95, -8], ['wait', 5]] }],
     banter: ['Listen to the fountain. Lovely, isn\'t it?', 'Take a slow breath. There.', 'The hibiscus opened this morning.'],
     talk: [
       ['new', 'Hello, dear. I am Anju. Take your time here. Nothing in this garden is in a hurry.', 'It is so peaceful', 'It is, isn\'t it? The fountain does most of the work.', 'I am in a hurry!', 'Then sit by the water for one moment first. It helps.'],
@@ -98,19 +98,19 @@ export const FRIENDS = [
       ['all', 'So, you have seen it all. And you were kind to everyone. That is the part I remember.', 'Thank you, Anju', 'Come and sit by the fountain whenever you like.', 'I will miss this', 'It will still be here. Gardens are patient.'],
     ], again: ['How are you feeling, dear?', 'The fountain is lovely at this hour.', 'No hurry. I am here.'] },
   { id: 'safwan', name: 'Safwan', about: 'Adventurous and confident', game: null,
-    spots: [{ f: -1, y: 0, route: [[1.8, 46.4], ['wait', 5], [1.8, 40.5], ['wait', 5], [-1.6, 40.5], ['wait', 4], [-1.6, 46.4], ['wait', 4]] }, { f: 2, y: F2, route: [[9, -2.6], ['wait', 5], [9.5, -8], ['wait', 5]] }],
+    spots: [{ f: -1, y: 0, route: [[1.8, 46.4], ['wait', 5], [1.8, 40.5], ['wait', 5], [-1.6, 40.5], ['wait', 4], [-1.6, 46.4], ['wait', 4]] }, { f: 2, y: F2, route: [[7.6, -2.6], ['wait', 5], [7.6, -8], ['wait', 5]] }],
     banter: ['Every corner is a new adventure.', 'I once walked to the lighthouse and back.', 'Maps are good. Curiosity is better.'],
     talk: [
-      ['new', 'Welcome to the adventure! I am Safwan. Three floors, a big garden, and a lot of secrets. Ready?', 'Born ready', 'That is what I like to hear! Press M and you will see the map.', 'Where do I start?', 'Start with the fountain, then the front doors. Follow the gold marker.'],
+      ['new', 'Welcome to the adventure! I am Safwan. Four floors, a big garden, and a lot of secrets. Ready?', 'Born ready', 'That is what I like to hear! Press M and you will see the map.', 'Where do I start?', 'Start with the fountain, then the front doors. Follow the gold marker.'],
       ['!f2', 'I think you should explore the entire building. From the garden to the top balcony. No shortcuts!', 'What is up there?', 'The best view in the house, and a wheel as tall as two people.', 'All of it?', 'All of it. Half an adventure is just a walk.'],
       ['f2', 'You made it to the top floor! Did you step out on the balcony?', 'I did', 'Then you have seen it all from above. Feels good, right?', 'Not yet', 'The doors are at the front. Press E and take a deep breath.'],
       ['!course', 'There are some hidden challenges around here. The toughest one is behind the building, over the water.', 'The obstacle course?', 'You know it! I finished in 49 seconds. Only Athif is faster.', 'Is it safe?', 'You can only get wet. That is the perfect kind of danger.'],
       ['course', 'You finished the obstacle course! Which part did you like most?', 'The high bridge', 'Good taste. The trick is to run between the logs, not to stop.', 'The end', 'Ha! Honest. The finish line is always the prettiest part.'],
-      ['any', 'Can you complete all the missions? Press I and open the missions list. Ten main ones, plus some extra.', 'I will do them all', 'I believe you. You have that look.', 'That is a lot', 'One at a time. That is how you climb any mountain.'],
+      ['any', 'Can you complete all the missions? Press I and open the missions list. Main ones first, plus plenty of extras.', 'I will do them all', 'I believe you. You have that look.', 'That is a lot', 'One at a time. That is how you climb any mountain.'],
       ['g1 !g10', 'You are good at finding things. Remember that the garden pavilion has a corner, too.', 'I will check it', 'Follow the path to the right from the fountain.', 'Already done', 'Then you are ahead of me. Impressive!'],
       ['here2', 'I came up here to plan my next trip. From here you can see where the hills begin.', 'Take me with you', 'Finish your missions first. Explorers do not leave things half done.', 'Where to?', 'Theyyam season is coming. Kannur is the best place in the world for it.'],
       ['race', 'I heard that you raced Athif around the building! Few people dare.', 'It was close', 'The back path is where races are won. Do not slow down there.', 'I need practice', 'Then practise. Hold Shift and never look back.'],
-      ['met5', 'You are making friends everywhere. A good explorer remembers names, not only places.', 'Who should I meet?', 'Fargan, if you can find him. He likes quiet corners.', 'I know them all', 'Then you know the real treasure of this place.'],
+      ['met5', 'You are making friends everywhere. A good explorer remembers names, not only places.', 'Who should I meet?', 'Farhan, if you can find him. He likes quiet corners.', 'I know them all', 'Then you know the real treasure of this place.'],
       ['all', 'All main missions complete. You are a true adventurer, my friend!', 'What a journey', 'And you did it with style.', 'What is next?', 'The world outside that gate. But keep your points!'],
     ], again: ['Where to next, explorer?', 'Keep moving. The good stuff is around the corner.', 'Adventure is waiting!'] },
   { id: 'musaamil', name: 'Musaamil', about: 'Funny and entertaining', game: 'course',
@@ -130,7 +130,7 @@ export const FRIENDS = [
       ['all', 'BRO. All missions! You are a legend. I will tell people I taught you everything.', 'You did not', 'They do not need to know that, bro.', 'You did!', 'I am getting emotional. It is the onions. There are no onions.'],
     ], again: ['Bro!', 'You need more practice! So do I. Mostly I do.', 'Did you bring snacks?'] },
   { id: 'athif', name: 'Athif', about: 'Fast and competitive', game: 'race',
-    spots: [{ f: -1, y: 0, route: [[6.8, 21.800], ['wait', 4], [21.4, 21.4, 'run'], [21.4, 4, 'run'], ['wait', 4], [21.4, 21.4, 'run']] }, { f: 0, y: G0, route: [[6.6, 4.4], ['wait', 3], [6.6, 10.4, 'run'], ['wait', 2], [6.6, 4.4, 'run']] }],
+    spots: [{ f: -1, y: 0, route: [[6.8, 21.800], ['wait', 4], [21.4, 21.4, 'run'], [21.4, 4, 'run'], ['wait', 4], [21.4, 21.4, 'run']] }, { f: 0, y: G0, route: [[5.9, 4.4], ['wait', 3], [5.9, 9.6, 'run'], ['wait', 2], [5.9, 4.4, 'run']] }],
     banter: ['Twenty laps before breakfast.', 'You are walking? In this weather? Run!', 'My record is safe. For now.'],
     talk: [
       ['new', 'I am Athif. I run around this building every day. Let\'s see who is faster!', 'You are on', 'Good answer. Warm up first. Then we race through the rings.', 'I am not a runner', 'Everyone is a runner. Some people just have not started yet.'],
@@ -145,11 +145,11 @@ export const FRIENDS = [
       ['f2', 'You climbed to the second floor. How long did it take you? I do it in 11 seconds.', 'I walked', 'Walked! Well. The stairs are nice, I suppose.', 'Ten seconds', 'Ha! I do not believe you. I hope it is true.'],
       ['all', 'All missions done. Strong finish. That is what counts.', 'Thanks, coach', 'Coach! I like that. Drink some water.', 'One more lap?', 'Always one more lap.'],
     ], again: ['Ready for another lap?', 'Stretch first!', 'Tick tock. Time is running. So should you.'] },
-  { id: 'fargan', name: 'Fargan', about: 'Mysterious and funny', game: null,
+  { id: 'fargan', name: 'Farhan', about: 'Mysterious and funny', game: null,
     spots: [{ f: 0, y: G0, route: [[-5.6, -8.2], ['wait', 7], [-5.6, -10.6], ['wait', 7], [-2.6, -8.200], ['wait', 5]] }, { f: 2, y: F2, route: [[-8, -7], ['wait', 7], [-8, -10], ['wait', 7]] }],
     banter: ['The walls have ears. And very nice windows.', 'I was never here.', 'Somebody moved my shadow.'],
     talk: [
-      ['new', 'Ah. You found me. Most people do not. I am Fargan. I know things.', 'What things?', 'Things about things. Also where the good tea is.', 'Why hide here?', 'I am not hiding. I am standing dramatically.'],
+      ['new', 'Ah. You found me. Most people do not. I am Farhan. I know things.', 'What things?', 'Things about things. Also where the good tea is.', 'Why hide here?', 'I am not hiding. I am standing dramatically.'],
       ['any', 'I\'ve hidden something somewhere in this building. Or outside it. Or both.', 'Can I find it?', 'Perhaps. Ask me for the treasure clue, and listen closely.', 'Is it dangerous?', 'Only for people who give up early.'],
       ['g0', 'You carry no gifts. Interesting. The first one is so close to the reception that it is laughing at you.', 'Thank you', 'I said nothing. The wind said it.', 'Gifts can laugh?', 'Only the smug ones.'],
       ['g1 !g5', 'You are getting closer! I mean to the gifts. Also to me. Please step back a little.', 'Another clue?', 'Halfway up is a place where nobody stops. Stop there.', 'Sorry!', 'It is fine. Mysterious people need space.'],
@@ -166,7 +166,7 @@ export const FRIENDS = [
 // ── hospital team and visitors ──
 export const STAFF = [
   { id: 'recep', name: 'Receptionist', file: 'sari', at: [0, G0, -4.5, 0], r: 3.2, banter: ['Good morning! How can I help you?', 'Please take a seat, someone will be with you soon.'], work: 1, talk: [['new', 'Welcome to PVA Ayurvedic Hospital! Explore our hospital and discover the world of Ayurveda.', 'Tell me about PVA', 'We are in Kannur, Kerala. Treatment rooms are on the first floor. The wellness and game zone is on the second.', 'Where are the stairs?', 'At the back right corner of this hall, just past the courtyard.']], again: ['Is there anything else I can help you with?', 'Enjoy your visit!'] },
-  { id: 'reg', name: 'Registration staff', file: 'staff_f', at: [13, G0, 7.5, Math.PI], r: 3, work: 1, banter: ['Next, please!'], talk: [['new', 'Hello! This is patient registration. In the real hospital, your visit begins here.', 'What comes next?', 'A physician sees you first, in the consultation room on the first floor.', 'Thank you', 'You are welcome!']], again: ['Please enjoy exploring!'] },
+  { id: 'reg', name: 'Registration staff', file: 'staff_f', at: [16.6, G0, -.6, -Math.PI / 2], r: 3, work: 1, banter: ['Next, please!'], talk: [['new', 'Hello! This is patient registration. In the real hospital, your visit begins here.', 'What comes next?', 'A physician sees you first, in the consultation room on the first floor.', 'Thank you', 'You are welcome!']], again: ['Please enjoy exploring!'] },
   { id: 'doctor', name: 'Ayurvedic doctor', file: 'doctor', at: [-13, F1, 9.5, Math.PI], r: 3.4, work: 1, banter: ['Eat on time, sleep on time.'], talk: [['new', 'Welcome! Ayurveda focuses on supporting overall wellness through traditional approaches.', 'What is Panchakarma?', 'It is a group of five classical therapies, done in stages under supervision. A physician can tell you what suits you.', 'What are doshas?', 'Vata, Pitta and Kapha: three qualities that Ayurveda uses to describe the body.'], ['quiz', 'I hear you took the quiz. Did you find the hard level hard?', 'Very hard', 'It took me some thought as well. Do not tell Aneesa.', 'Not at all', 'Then perhaps you should study with us!']], again: ['Take care of yourself.', 'Remember to drink enough water.'] },
   { id: 'therapist', name: 'Therapist', file: 'staff_m', y: F1, route: [[-14.6, -1.6], ['wait', 4], [-9.4, -2.6], ['wait', 3], [4, -2.700], ['wait', 5], [-9.4, -2.6]], banter: ['The oil has to be warm, never hot.', 'Room two is ready.'], talk: [['new', 'Namaskaram! The rooms along this corridor are open. Try the doors.', 'Any hidden gifts here?', 'I saw a box in the Panchakarma room, past the oil table. Check the staircase landings, too!', 'Thank you', 'Mind the wet floor near the steam room!']], again: ['The rooms are open. Go in and look around.'] },
   { id: 'guide', name: 'Wellness guide', file: 'sari', look: { top: 0xa8342a, bottom: 0xf0c65a, trim: 0x8a2a1c, skin: 0xc08a60 }, at: [4.9, F2, 3.7, -2.2], r: 2.4, banter: ['Step up and try your luck!'], talk: [['new', 'You found the wellness and game zone! Step up to the big wheel and press E to play.', 'How do I get more spins?', 'You start with one spin. Every four gift boxes you find give you one more.', 'I will try it', 'Good luck!']], again: ['The wheel is waiting for you!'] },
@@ -185,7 +185,7 @@ export const MISSIONS = [
   { id: 'rooms', main: 1, pts: 80, name: 'Discover the treatment rooms', prog: (g) => [Math.min(3, g.rooms.size), 3], test: (g) => g.rooms.size >= 3, to: 'rooms' },
   { id: 'gifts5', main: 1, pts: 100, name: 'Collect five gifts', prog: (g) => [Math.min(5, g.gifts.size), 5], test: (g) => g.gifts.size >= 5, to: 'gifts' },
   { id: 'quiz', main: 1, pts: 100, name: 'Complete the Ayurveda quiz', test: (g) => g.games.quiz, to: 'quiz' },
-  { id: 'fargan', main: 1, pts: 150, name: 'Find Fargan\'s hidden treasure', test: (g) => g.quests.q_fargan === 3, to: 'q_fargan' },
+  { id: 'fargan', main: 1, pts: 150, name: 'Find Farhan\'s hidden treasure', test: (g) => g.quests.q_fargan === 3, to: 'q_fargan' },
   { id: 'course', main: 1, pts: 150, name: 'Complete the obstacle course', test: (g) => g.games.course, to: 'course' },
   { id: 'spin', main: 1, pts: 100, name: 'Play Spin & Win', test: (g) => g.prizes.length > 0, to: 'spin' },
   { id: 'memory', pts: 100, name: 'Win the memory game', test: (g) => g.games.memory, to: 'memory' },
@@ -212,6 +212,6 @@ export const BADGES = [
 ];
 // what each conversation condition means
 export function holds(cond, g, n) {
-  const c = { new: !g.met.has(n.id), any: true, f1: g.floors.has(1), f2: g.floors.has(2), g0: !g.gifts.size, g1: g.gifts.size >= 1, g5: g.gifts.size >= 5, g10: g.gifts.size >= 10, rooms: g.rooms.size >= 3, kit: g.kit, quiz: g.games.quiz, memory: g.games.memory, course: g.games.course, beat: g.games.course && g.games.course.time < 60, plants: g.games.plants, race: g.games.race, win: g.games.race && g.games.race.won, spin: g.prizes.length > 0, met5: FRIENDS.filter((f) => g.met.has(f.id)).length >= 5, all: g.finished };
+  const c = { new: !g.met.has(n.id), any: true, f1: g.floors.has(1), f2: g.floors.has(2), g0: !g.gifts.size, g1: g.gifts.size >= 1, g5: g.gifts.size >= 5, g10: g.gifts.size >= 10, rooms: g.rooms.size >= 3, kit: g.kit, quiz: g.games.quiz, memory: g.games.memory, course: g.games.course, beat: g.games.course && g.games.course.time < 60, plants: g.games.plants, race: g.games.race, win: g.games.race && g.games.race.won, spin: g.prizes.length > 0, f3: g.floors.has(3), pharm: g.flags.pharm, paid: g.flags.paid, bike: g.veh.dist > 60, bikewin: g.games.bike && g.games.bike.place === 1, box: g.games.box, fargan: g.flags.farhan, typing: g.games.typing, market: g.games.market, officeC: g.games.office, meeting: g.games.meeting, dodge: g.games.dodge, chest: g.chests.size > 0, rich: g.coins > 2000, heart: (g.hearts[n.id] || 0) >= 3, met5: FRIENDS.filter((f) => g.met.has(f.id)).length >= 5, all: g.finished };
   return cond.split(' ').every((k) => { const no = k[0] === '!'; if (no) k = k.slice(1); const v = k.startsWith('here') ? n.floor === +k.slice(4) : !!c[k]; return no ? !v : v; });
 }

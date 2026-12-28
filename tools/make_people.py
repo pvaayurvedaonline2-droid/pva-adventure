@@ -370,6 +370,8 @@ P = {
  'sari': dict(sex='female', race=(.65, .15, .2), top=dict(sleeve=.55, fit=.05, vneck=.03), bottom=dict(kind='skirt', wide=.35), sari=1, hair='bun', jasmine=1, bindi=1, shoec=(.5, .32, .1), face=fz(head__head_oval=.4, eyes__eye_scale_incr=.3)),
  'doctor': dict(sex='male', race=(.6, .1, .3), old=.38, weight=.2, top=dict(sleeve=1.8, fit=.3), bottom=dict(kind='trousers', loose=.35), coat=1, hair='side', vol=.010, quiff=.01, beard='moustache', glasses=1, steth=1, shoec=(.1, .07, .05), face=fz(nose__nose_scale_horiz_incr=.3)),
  'staff_m': dict(sex='male', race=(.4, .1, .5), top=dict(sleeve=.66, fit=.8, vneck=.07), bottom=dict(kind='trousers', loose=.55), hair='short', vol=.011, quiff=.01, beard='moustache', shoec=(.9, .9, .88), face=fz(nose__nose_width2_incr=.3)),
+ 'pharmacist': dict(sex='female', race=(.7, .15, .15), top=dict(sleeve=1.8, fit=.3), bottom=dict(kind='trousers', loose=.3), coat=1, hair='pony', len=.3, glasses=1, shoec=(.9, .9, .88), face=fz(head__head_oval=.5, mouth__mouth_angles_up=.9)),
+ 'manager': dict(sex='male', race=(.7, .2, .1), old=.2, weight=.35, top=dict(sleeve=1.8, fit=.35, vneck=.05), bottom=dict(kind='trousers', loose=.35), hair='side', vol=.013, quiff=.018, beard='stubble', shoec=(.2, .1, .05), face=fz(head__head_rectangular=.4, nose__nose_scale_horiz_incr=.2)),
  'staff_f': dict(sex='female', race=(.5, .3, .2), top=dict(sleeve=.66, fit=.8, vneck=.07), bottom=dict(kind='trousers', loose=.55), hair='bun', shoec=(.9, .9, .88), face=fz(head__head_oval=.3)),
 }
 for n in (sys.argv[2:] or P): build(n, P[n])
